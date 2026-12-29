@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REVO — სამშენებლო პერსონალი</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Georgian & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            revo: {
+              DEFAULT: '#FF5500',
+              hover: '#E64D00',
+              soft: '#FFF4ED',
+              border: '#FFD6BF',
+            },
+            surface: '#F9F8F6',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Georgian"', '"Inter"', 'system-ui', 'sans-serif'],
+            num: ['"Inter"', '"Noto Sans Georgian"', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #F9F8F6;
+      color: #18181B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide native number input arrows for clean custom steppers */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Smooth screen transition animation */
+    @keyframes slideFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .screen-enter {
+      animation: slideFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Subtle shake for validation feedback */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: gentleShake 0.35s ease;
+    }
+
+    /* Pulsing radar rings for Matching simulation */
+    @keyframes radarPulse {
+      0% {
+        transform: scale(0.65);
+        opacity: 0.75;
+      }
+      100% {
+        transform: scale(2.15);
+        opacity: 0;
+      }
+    }
+    .radar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid #FF5500;
+      animation: radarPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .radar-ring-2 {
+      animation-delay: 0.8s;
+    }
+    .radar-ring-3 {
+      animation-delay: 1.6s;
+    }
+
+    /* Feed item entrance */
+    @keyframes feedPop {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .feed-item {
+      animation: feedPop 0.3s ease forwards;
+    }
+
+    /* Subtle checkmark draw */
+    @keyframes popScale {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-scale {
+      animation: popScale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tactile button press */
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-revo/15 selection:text-revo">
+
+  <!-- =====================================================================
+       HEADER: Brand Identity (R / REVO / სამშენებლო პერსონალი) & Demo Badge
+       ===================================================================== -->
+  <header class="w-full sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line/70">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 group focus:outline-none" aria-label="მთავარი გვერდი">
+        <!-- Orange rounded square with bold white "R" -->
+        <div class="w-9 h-9 rounded-xl bg-revo flex items-center justify-center shadow-sm shadow-revo/25 group-hover:scale-105 transition-transform">
+          <span class="font-num font-extrabold text-white text-xl leading-none tracking-tight">R</span>
+        </div>
+        <div class="flex flex-col items-start text-left">
+          <span class="font-num font-extrabold text-ink text-[17px] leading-none tracking-[0.06em]">REVO</span>
+          <span class="text-[10px] font-semibold text-muted leading-tight mt-0.5">სამშენებლო პერსონალი</span>
+        </div>
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-line text-[11px] font-medium text-muted shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-revo"></span>
+        <span>სადემონსტრაციო პროტოტიპი</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTAINER: Centered focused card/flow experience
+       ===================================================================== -->
+  <main id="appMain" class="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- -------------------------------------------------------------------
+         SCREEN A: LANDING / INTRO
+         ------------------------------------------------------------------- -->
+    <section id="screenLanding" class="screen-enter w-full">
+      <div class="bg-white rounded-3xl border border-line shadow-[0_8px_30px_rgba(24,24,27,0.04)] p-6 sm:p-10">
+        <!-- Subtle eyebrow badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-revo-soft text-revo text-xs font-semibold mb-6">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>მარტივი და სწრაფი დაკვეთა</span>
+        </div>
+
+        <!-- Hero Headline -->
+        <h1 class="text-[28px] sm:text-[38px] font-extrabold text-ink leading-[1.2] tracking-tight mb-4">
+          გვითხარი რა საქმეა გასაკეთებელი.
+          <span class="text-revo block mt-1">REVO მუშახელს თავად იპოვის.</span>
+        </h1>
+
+        <!-- Subtext -->
+        <p class="text-[15px] sm:text-[17px] text-muted leading-relaxed mb-8">
+          პროფილების თვალიერების, ინდივიდუალური ზარებისა და Facebook ჯგუფებში პოსტვის ნაცვლად, შეავსე ერთი მარტივი მოთხოვნა და REVO თავად უზრუნველყოფს საჭირო რაოდენობის მუშახელის მოძიებას.
+        </p>
+
+        <!-- Primary CTA -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-9">
+          <button id="startFlowBtn" type="button" class="btn-press w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-revo hover:bg-revo-hover text-white font-bold text-[16px] px-8 py-4 rounded-2xl shadow-lg shadow-revo/25 transition-all">
+            <span>მოთხოვნის შექმნა</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 3-point Trust Strip -->
+        <div class="pt-6 border-t border-line grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center shrink-0 text-revo">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-ink">1 წუთზე ნაკლებ დროში</div>
+              <div class="text-xs text-muted mt-0.5">მხოლოდ 4 მარტივი კითხვა</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center shrink-0 text-revo">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-ink">გარანტირებული შერჩევა</div>
+              <div class="text-xs text-muted mt-0.5">ყველა პოზიციის შევსებამდე</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center shrink-0 text-revo">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-ink">ერთი განაცხადი</div>
+              <div class="text-xs text-muted mt-0.5">ზედმეტი ზარების გარეშე</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SCREEN B: FOUR-STEP CONVERSATIONAL FLOW (with extra bottom padding for sticky nav)
+         ------------------------------------------------------------------- -->
+    <section id="screenFlow" class="hidden w-full pb-28">
+      <!-- Dynamic Step Card -->
+      <div id="stepCard" class="bg-white rounded-3xl border border-line shadow-[0_8px_30px_rgba(24,24,27,0.04)] p-6 sm:p-10">
+
+        <!-- Step 1: Workers Needed -->
+        <div id="step1" class="step-pane hidden">
+          <div class="inline-block text-xs font-bold text-revo bg-revo-soft px-3 py-1 rounded-full mb-4">კითხვა 1</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink leading-snug mb-2">
+            რამდენი მუშახელი გჭირდებათ?
+          </h2>
+          <p class="text-sm text-muted mb-8">მიუთითეთ საჭირო ადამიანების რაოდენობა (1–50).</p>
+
+          <!-- Tactile Stepper Control -->
+          <div class="flex items-center justify-between gap-3 sm:gap-5 max-w-sm mx-auto mb-6">
+            <button type="button" data-stepper="workers" data-delta="-1" class="btn-press w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-surface hover:bg-line/70 border border-line text-ink flex items-center justify-center transition-colors shrink-0" aria-label="შემცირება">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+
+            <div class="flex-1">
+              <input id="inputWorkers" type="number" inputmode="numeric" min="1" max="50" placeholder="5"
+                class="w-full text-center font-num text-5xl sm:text-6xl font-extrabold text-ink bg-transparent border-b-2 border-line focus:border-revo focus:outline-none py-2 transition-colors placeholder:text-zinc-300" />
+            </div>
+
+            <button type="button" data-stepper="workers" data-delta="1" class="btn-press w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-surface hover:bg-line/70 border border-line text-ink flex items-center justify-center transition-colors shrink-0" aria-label="გაზრდა">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </div>
+
+          <p class="text-center text-xs text-muted mb-6">მაგალითად: 5 მუშახელი</p>
+
+          <!-- Quick Select Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" data-quick="workers" data-value="2" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">2</button>
+            <button type="button" data-quick="workers" data-value="3" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">3</button>
+            <button type="button" data-quick="workers" data-value="5" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">5</button>
+            <button type="button" data-quick="workers" data-value="10" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">10</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Duration (Days) -->
+        <div id="step2" class="step-pane hidden">
+          <div class="inline-block text-xs font-bold text-revo bg-revo-soft px-3 py-1 rounded-full mb-4">კითხვა 2</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink leading-snug mb-2">
+            რამდენი დღით გჭირდებათ?
+          </h2>
+          <p class="text-sm text-muted mb-8">მიუთითეთ სამუშაო დღეების რაოდენობა (1–90).</p>
+
+          <!-- Tactile Stepper Control -->
+          <div class="flex items-center justify-between gap-3 sm:gap-5 max-w-sm mx-auto mb-6">
+            <button type="button" data-stepper="days" data-delta="-1" class="btn-press w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-surface hover:bg-line/70 border border-line text-ink flex items-center justify-center transition-colors shrink-0" aria-label="შემცირება">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+
+            <div class="flex-1">
+              <input id="inputDays" type="number" inputmode="numeric" min="1" max="90" placeholder="3"
+                class="w-full text-center font-num text-5xl sm:text-6xl font-extrabold text-ink bg-transparent border-b-2 border-line focus:border-revo focus:outline-none py-2 transition-colors placeholder:text-zinc-300" />
+            </div>
+
+            <button type="button" data-stepper="days" data-delta="1" class="btn-press w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-surface hover:bg-line/70 border border-line text-ink flex items-center justify-center transition-colors shrink-0" aria-label="გაზრდა">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </div>
+
+          <p class="text-center text-xs text-muted mb-6">მაგალითად: 3 დღე</p>
+
+          <!-- Quick Select Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" data-quick="days" data-value="1" class="quick-chip px-3.5 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">1 დღე</button>
+            <button type="button" data-quick="days" data-value="2" class="quick-chip px-3.5 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">2 დღე</button>
+            <button type="button" data-quick="days" data-value="3" class="quick-chip px-3.5 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">3 დღე</button>
+            <button type="button" data-quick="days" data-value="5" class="quick-chip px-3.5 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">5 დღე</button>
+            <button type="button" data-quick="days" data-value="7" class="quick-chip px-3.5 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">7 დღე</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Work Description -->
+        <div id="step3" class="step-pane hidden">
+          <div class="inline-block text-xs font-bold text-revo bg-revo-soft px-3 py-1 rounded-full mb-4">კითხვა 3</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink leading-snug mb-2">
+            აღწერეთ შესასრულებელი სამუშაო.
+          </h2>
+          <p class="text-sm text-muted mb-6">დაწერეთ მარტივად, რა საქმეში დაგჭირდებათ მუშახელი.</p>
+
+          <textarea id="inputDescription" rows="5"
+            placeholder="მაგალითად: სამშენებლო მასალების მესამე სართულზე ატანა, ობიექტის მომზადება და სამშენებლო გუნდის დახმარება."
+            class="w-full rounded-2xl border-2 border-line bg-surface/60 focus:bg-white focus:border-revo focus:outline-none p-4 sm:p-5 text-[15px] sm:text-base text-ink leading-relaxed placeholder:text-zinc-400 transition-colors resize-none"></textarea>
+
+          <div class="mt-2.5 flex items-center justify-between text-xs text-muted">
+            <span>მინიმუმ 5 სიმბოლო</span>
+            <span id="descCount" class="font-num">0 სიმბოლო</span>
+          </div>
+        </div>
+
+        <!-- Step 4: Daily Compensation per Worker -->
+        <div id="step4" class="step-pane hidden">
+          <div class="inline-block text-xs font-bold text-revo bg-revo-soft px-3 py-1 rounded-full mb-4">კითხვა 4</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink leading-snug mb-2">
+            რა იქნება ერთი მუშახელის დღიური ანაზღაურება?
+          </h2>
+          <p class="text-sm text-muted mb-8">მიუთითეთ დღიური ანაზღაურება ერთი მუშახელისთვის.</p>
+
+          <div class="max-w-xs mx-auto mb-6">
+            <div class="relative flex items-center border-b-2 border-line focus-within:border-revo transition-colors">
+              <input id="inputRate" type="number" inputmode="numeric" min="1" max="5000" placeholder="100"
+                class="w-full text-center font-num text-5xl sm:text-6xl font-extrabold text-ink bg-transparent focus:outline-none py-2 pr-10 placeholder:text-zinc-300" />
+              <span class="absolute right-2 font-num text-2xl sm:text-3xl font-bold text-muted select-none">₾</span>
+            </div>
+            <p class="text-center text-xs text-muted mt-3">GEL / დღეში ერთი მუშახელისთვის</p>
+          </div>
+
+          <!-- Quick Select Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+            <button type="button" data-quick="rate" data-value="80" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">80 ₾</button>
+            <button type="button" data-quick="rate" data-value="100" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">100 ₾</button>
+            <button type="button" data-quick="rate" data-value="120" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">120 ₾</button>
+            <button type="button" data-quick="rate" data-value="150" class="quick-chip px-4 py-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:border-revo hover:text-revo transition-colors">150 ₾</button>
+          </div>
+
+          <!-- Live Estimated Total Preview -->
+          <div id="liveTotalPill" class="hidden max-w-md mx-auto rounded-2xl bg-revo-soft border border-revo-border px-4 py-3 text-center transition-all">
+            <span class="text-xs sm:text-sm font-medium text-ink">სავარაუდო ჯამური ბიუჯეტი: </span>
+            <span id="liveTotalAmount" class="font-num text-base sm:text-lg font-extrabold text-revo">0 ₾</span>
+          </div>
+        </div>
+
+        <!-- Inline Validation Error Message -->
+        <div id="stepError" class="hidden mt-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-medium text-red-700 flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="stepErrorText"></span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SCREEN C: FINAL CONFIRMATION / SUMMARY
+         ------------------------------------------------------------------- -->
+    <section id="screenSummary" class="hidden w-full">
+      <div class="mb-5">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink leading-tight">
+          თქვენი REVO მოთხოვნა მზადაა.
+        </h2>
+        <p class="text-sm text-muted mt-1.5">გადაამოწმეთ დეტალები და დაიწყეთ მუშახელის მოძიება.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-line shadow-[0_8px_30px_rgba(24,24,27,0.04)] overflow-hidden">
+        <!-- Card Header -->
+        <div class="px-6 py-4 border-b border-line flex items-center justify-between bg-surface/50">
+          <span class="text-sm font-bold text-ink">თქვენი სამშენებლო მოთხოვნა</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            გასაგზავნად მზადაა
+          </span>
+        </div>
+
+        <!-- Summary Rows -->
+        <div class="divide-y divide-line">
+          <div class="px-6 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-medium text-muted">საჭირო მუშახელი</div>
+              <div id="sumWorkers" class="font-num text-lg font-bold text-ink mt-0.5">—</div>
+            </div>
+            <button type="button" data-edit-step="1" class="text-xs font-semibold text-revo hover:text-revo-hover px-3 py-1.5 rounded-lg hover:bg-revo-soft transition-colors">
+              შეცვლა
+            </button>
+          </div>
+
+          <div class="px-6 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-medium text-muted">ხანგრძლივობა</div>
+              <div id="sumDays" class="text-lg font-bold text-ink mt-0.5">—</div>
+            </div>
+            <button type="button" data-edit-step="2" class="text-xs font-semibold text-revo hover:text-revo-hover px-3 py-1.5 rounded-lg hover:bg-revo-soft transition-colors">
+              შეცვლა
+            </button>
+          </div>
+
+          <div class="px-6 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-medium text-muted">დღიური ანაზღაურება / მუშახელი</div>
+              <div id="sumRate" class="font-num text-lg font-bold text-ink mt-0.5">—</div>
+            </div>
+            <button type="button" data-edit-step="4" class="text-xs font-semibold text-revo hover:text-revo-hover px-3 py-1.5 rounded-lg hover:bg-revo-soft transition-colors">
+              შეცვლა
+            </button>
+          </div>
+
+          <div class="px-6 py-4 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-muted">სამუშაოს აღწერა</div>
+              <p id="sumDescription" class="text-[15px] text-ink leading-relaxed mt-1 break-words">—</p>
+            </div>
+            <button type="button" data-edit-step="3" class="shrink-0 text-xs font-semibold text-revo hover:text-revo-hover px-3 py-1.5 rounded-lg hover:bg-revo-soft transition-colors">
+              შეცვლა
+            </button>
+          </div>
+        </div>
+
+        <!-- Highlighted Total Budget Section -->
+        <div class="px-6 py-6 bg-revo-soft border-t border-revo-border">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wide text-revo">ჯამური სახელფასო ბიუჯეტი</div>
+              <div id="sumFormula" class="text-xs sm:text-sm text-muted mt-1">—</div>
+            </div>
+            <div id="sumTotal" class="font-num text-3xl sm:text-4xl font-extrabold text-ink leading-none">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Actions -->
+      <div class="mt-6 flex flex-col sm:flex-row items-center gap-3">
+        <button id="summaryBackBtn" type="button" class="btn-press w-full sm:w-auto px-6 py-4 rounded-2xl border border-line bg-white hover:bg-surface text-ink font-semibold text-[15px] transition-colors">
+          უკან დაბრუნება
+        </button>
+        <button id="submitRequestBtn" type="button" class="btn-press w-full sm:flex-1 inline-flex items-center justify-center gap-2 bg-revo hover:bg-revo-hover text-white font-bold text-[16px] px-8 py-4 rounded-2xl shadow-lg shadow-revo/25 transition-all">
+          <span>მუშახელის მოძებნა</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SCREEN D: MATCHING SIMULATION
+         ------------------------------------------------------------------- -->
+    <section id="screenMatching" class="hidden w-full">
+      <!-- Honest Simulation Disclaimer Banner -->
+      <div class="mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-[13px] font-medium text-amber-900 flex items-start gap-2.5">
+        <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>სიმულაციის რეჟიმი: რეალური მუშახელი არ იღებს შეტყობინებას და რეალური ჯავშანი არ იქმნება.</span>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-line shadow-[0_8px_30px_rgba(24,24,27,0.04)] p-6 sm:p-10 text-center">
+        <!-- Status Pill -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-revo-soft text-revo text-xs font-bold mb-5">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-revo opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-revo"></span>
+          </span>
+          <span>შერჩევის პროცესი</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink mb-2">
+          REVO ეძებს თქვენს მუშახელს.
+        </h2>
+        <p class="text-sm text-muted mb-8">მოთხოვნა გაგზავნილია — მიმდინარეობს ხელმისაწვდომი კანდიდატების ინფორმირება.</p>
+
+        <!-- Pulsing Radar Animation -->
+        <div class="relative w-32 h-32 mx-auto mb-8 flex items-center justify-center">
+          <div class="radar-ring"></div>
+          <div class="radar-ring radar-ring-2"></div>
+          <div class="radar-ring radar-ring-3"></div>
+          <div class="relative z-10 w-16 h-16 rounded-2xl bg-revo text-white flex items-center justify-center shadow-lg shadow-revo/30">
+            <span class="font-num font-extrabold text-3xl leading-none">R</span>
+          </div>
+        </div>
+
+        <!-- Big Counter -->
+        <div class="font-num text-4xl sm:text-5xl font-extrabold text-ink tracking-tight mb-1.5">
+          <span id="matchAccepted" class="text-revo">0</span>
+          <span class="text-zinc-300 mx-1">/</span>
+          <span id="matchTarget">5</span>
+        </div>
+        <p class="text-sm font-semibold text-ink mb-5">მუშახელმა დაადასტურა თქვენი მოთხოვნა.</p>
+
+        <!-- Matching Progress Bar -->
+        <div class="w-full max-w-sm mx-auto h-3 bg-surface border border-line rounded-full overflow-hidden mb-4">
+          <div id="matchProgressBar" class="h-full bg-revo rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <p class="text-xs text-muted max-w-md mx-auto leading-relaxed">
+          REVO აგრძელებს თავისუფალი მუშახელის ინფორმირებას, სანამ ყველა ადგილი არ შეივსება.
+        </p>
+
+        <!-- Live Activity Feed -->
+        <div class="mt-8 pt-6 border-t border-line text-left">
+          <div class="text-xs font-bold text-muted uppercase tracking-wider mb-3">ბოლო აქტივობა</div>
+          <div id="matchFeed" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <div class="text-xs text-muted py-2">მიმდინარეობს შეტყობინებების გაგზავნა...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SCREEN E: COMPLETED STATE
+         ------------------------------------------------------------------- -->
+    <section id="screenCompleted" class="hidden w-full">
+      <div class="bg-white rounded-3xl border border-line shadow-[0_8px_30px_rgba(24,24,27,0.04)] p-6 sm:p-10 text-center">
+        <!-- Success Checkmark Icon -->
+        <div class="pop-scale w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-3">
+          ყველა პოზიცია შევსებულია
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink mb-2">
+          თქვენი მუშახელი დადასტურებულია.
+        </h2>
+        <p id="completedSubtitle" class="text-sm font-medium text-muted mb-8">—</p>
+
+        <!-- Final Summary Card -->
+        <div class="rounded-2xl bg-surface border border-line p-5 text-left space-y-3 mb-8">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted">დადასტურებული მუშახელი</span>
+            <span id="compWorkers" class="font-num font-bold text-ink">—</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted">ხანგრძლივობა</span>
+            <span id="compDays" class="font-bold text-ink">—</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted">დღიური ანაზღაურება</span>
+            <span id="compRate" class="font-num font-bold text-ink">—</span>
+          </div>
+          <div class="pt-3 border-t border-line flex items-center justify-between">
+            <span class="text-sm font-bold text-ink">ჯამური ბიუჯეტი</span>
+            <span id="compTotal" class="font-num text-xl font-extrabold text-revo">—</span>
+          </div>
+          <div class="pt-3 border-t border-line">
+            <div class="text-xs text-muted mb-1">სამუშაოს აღწერა</div>
+            <p id="compDescription" class="text-sm text-ink leading-relaxed break-words">—</p>
+          </div>
+        </div>
+
+        <!-- Subtle demo reminder -->
+        <p class="text-[11px] text-muted mb-6">
+          სიმულაციის რეჟიმი: რეალური მუშახელი არ იღებს შეტყობინებას და რეალური ჯავშანი არ იქმნება.
+        </p>
+
+        <button id="restartBtn" type="button" class="btn-press w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink hover:bg-zinc-800 text-white font-bold text-[15px] px-8 py-4 rounded-2xl transition-colors">
+          <span>ახალი მოთხოვნის შექმნა</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       PERSISTENT BOTTOM NAVIGATION BAR (Visible during Steps 1–4)
+       ===================================================================== -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-line shadow-[0_-4px_20px_rgba(24,24,27,0.05)]">
+    <!-- Smooth Orange Progress Bar at very top of nav bar -->
+    <div class="w-full h-1 bg-line overflow-hidden">
+      <div id="flowProgressBar" class="h-full bg-revo transition-all duration-300 ease-out" style="width: 25%;"></div>
+    </div>
+
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <button id="btnBack" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-line bg-surface hover:bg-line/60 text-ink font-semibold text-sm transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>უკან</span>
+      </button>
+
+      <div id="stepIndicatorText" class="text-xs sm:text-sm font-bold text-muted whitespace-nowrap">
+        ნაბიჯი 1 / 4
+      </div>
+
+      <button id="btnContinue" type="button" class="btn-press inline-flex items-center gap-1.5 px-5 sm:px-7 py-3 rounded-xl bg-revo hover:bg-revo-hover text-white font-bold text-sm shadow-md shadow-revo/20 transition-all">
+        <span id="btnContinueLabel">გაგრძელება</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (Clean state & decoupled MatchingSimulator)
+       ===================================================================== -->
+  <script>
+    /**
+     * Decoupled Matching Simulation Service.
+     * In production, replace this class's start() method with a WebSocket / API subscription.
+     */
+    class MatchingSimulator {
+      constructor() {
+        this.timers = [];
+        this.mockNames = [
+          'გიორგი მ.', 'დავით კ.', 'ნიკა ბ.', 'ლევან ს.', 'ზურაბ გ.',
+          'თორნიკე შ.', 'ირაკლი წ.', 'ალექსანდრე დ.', 'ვახტანგ ნ.', 'ბექა ჯ.',
+          'ლაშა თ.', 'გოგა რ.', 'სანდრო ფ.', 'მერაბ ხ.', 'არჩილ ჩ.',
+          'კახა ზ.', 'პაატა ლ.', 'მიხეილ ო.', 'რეზო ა.', 'თემურ ე.'
+        ];
+      }
+
+      /**
+       * Starts simulating worker acceptances until `targetCount` positions are filled.
+       * @param {number} targetCount - Number of workers requested.
+       * @param {Object} callbacks - { onAccept({accepted, target, workerName}), onComplete({accepted, target}) }
+       */
+      start(targetCount, { onAccept, onComplete }) {
+        this.stop();
+
+        let accepted = 0;
+        let elapsed = 500; // Initial dispatch delay (ms)
+        const shuffledNames = [...this.mockNames].sort(() => Math.random() - 0.5);
+
+        for (let i = 0; i < targetCount; i++) {
+          // Slightly faster per-worker delay if many workers are requested
+          const baseDelay = targetCount > 10 ? 550 : 950;
+          const jitter = Math.floor(Math.random() * 650);
+          elapsed += baseDelay + jitter;
+
+          const workerName = shuffledNames[i % shuffledNames.length] || `მუშახელი #${i + 1}`;
+          const timerId = setTimeout(() => {
+            accepted += 1;
+            if (typeof onAccept === 'function') {
+              onAccept({ accepted, target: targetCount, workerName });
+            }
+
+            if (accepted >= targetCount) {
+              const doneTimer = setTimeout(() => {
+                if (typeof onComplete === 'function') {
+                  onComplete({ accepted, target: targetCount });
+                }
+              }, 850);
+              this.timers.push(doneTimer);
+            }
+          }, elapsed);
+
+          this.timers.push(timerId);
+        }
+      }
+
+      /** Cancels any active simulated notifications. */
+      stop() {
+        this.timers.forEach((id) => clearTimeout(id));
+        this.timers = [];
+      }
+    }
+
+    /**
+     * Format number with comma separator (e.g., 1,500)
+     */
+    function formatGEL(amount) {
+      return `${Number(amount).toLocaleString('en-US')} ₾`;
+    }
+
+    /**
+     * App State
+     */
+    const state = {
+      screen: 'landing', // 'landing' | 'flow' | 'summary' | 'matching' | 'completed'
+      step: 1,           // 1..4
+      returnToSummaryAfterEdit: false,
+      form: {
+        workers: '',
+        days: '',
+        description: '',
+        rate: '',
+      }
+    };
+
+    const simulator = new MatchingSimulator();
+
+    // Cached DOM Elements
+    const screens = {
+      landing: document.getElementById('screenLanding'),
+      flow: document.getElementById('screenFlow'),
+      summary: document.getElementById('screenSummary'),
+      matching: document.getElementById('screenMatching'),
+      completed: document.getElementById('screenCompleted'),
+    };
+
+    const bottomNav = document.getElementById('bottomNav');
+    const flowProgressBar = document.getElementById('flowProgressBar');
+    const stepIndicatorText = document.getElementById('stepIndicatorText');
+    const btnContinueLabel = document.getElementById('btnContinueLabel');
+    const stepCard = document.getElementById('stepCard');
+    const stepError = document.getElementById('stepError');
+    const stepErrorText = document.getElementById('stepErrorText');
+
+    const inputWorkers = document.getElementById('inputWorkers');
+    const inputDays = document.getElementById('inputDays');
+    const inputDescription = document.getElementById('inputDescription');
+    const inputRate = document.getElementById('inputRate');
+    const descCount = document.getElementById('descCount');
+    const liveTotalPill = document.getElementById('liveTotalPill');
+    const liveTotalAmount = document.getElementById('liveTotalAmount');
+
+    /**
+     * Switches visible screen with smooth animation.
+     */
+    function showScreen(screenName) {
+      state.screen = screenName;
+      Object.entries(screens).forEach(([key, el]) => {
+        if (key === screenName) {
+          el.classList.remove('hidden');
+          el.classList.remove('screen-enter');
+          void el.offsetWidth; // trigger reflow for animation replay
+          el.classList.add('screen-enter');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (screenName === 'flow') {
+        bottomNav.classList.remove('hidden');
+        renderStep(state.step);
+      } else {
+        bottomNav.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Renders the active step inside the conversational flow.
+     */
+    function renderStep(stepNum) {
+      state.step = stepNum;
+      clearError();
+
+      for (let i = 1; i <= 4; i++) {
+        const pane = document.getElementById(`step${i}`);
+        if (i === stepNum) {
+          pane.classList.remove('hidden');
+        } else {
+          pane.classList.add('hidden');
+        }
+      }
+
+      // Animate card entrance smoothly
+      stepCard.classList.remove('screen-enter');
+      void stepCard.offsetWidth;
+      stepCard.classList.add('screen-enter');
+
+      // Update progress bar and navigation text
+      const progressPct = (stepNum / 4) * 100;
+      flowProgressBar.style.width = `${progressPct}%`;
+      stepIndicatorText.textContent = `ნაბიჯი ${stepNum} / 4`;
+
+      if (stepNum === 4 || state.returnToSummaryAfterEdit) {
+        btnContinueLabel.textContent = state.returnToSummaryAfterEdit ? 'შენახვა' : 'შეჯამების ნახვა';
+      } else {
+        btnContinueLabel.textContent = 'გაგრძელება';
+      }
+
+      // Sync quick-chip highlight states
+      updateQuickChipStyles();
+      updateLiveTotal();
+
+      // Gentle focus on desktop
+      setTimeout(() => {
+        if (stepNum === 1) inputWorkers.focus({ preventScroll: true });
+        if (stepNum === 2) inputDays.focus({ preventScroll: true });
+        if (stepNum === 3) inputDescription.focus({ preventScroll: true });
+        if (stepNum === 4) inputRate.focus({ preventScroll: true });
+      }, 150);
+    }
+
+    function showError(message) {
+      stepErrorText.textContent = message;
+      stepError.classList.remove('hidden');
+      stepCard.classList.remove('shake');
+      void stepCard.offsetWidth;
+      stepCard.classList.add('shake');
+    }
+
+    function clearError() {
+      stepError.classList.add('hidden');
+      stepErrorText.textContent = '';
+    }
+
+    /**
+     * Validates current step input before allowing Continue.
+     */
+    function validateCurrentStep() {
+      if (state.step === 1) {
+        const val = parseInt(inputWorkers.value, 10);
+        if (isNaN(val) || val < 1 || val > 50) {
+          showError('გთხოვთ, მიუთითოთ მუშახელის რაოდენობა (1-დან 50-მდე).');
+          return false;
+        }
+        state.form.workers = val;
+      }
+
+      if (state.step === 2) {
+        const val = parseInt(inputDays.value, 10);
+        if (isNaN(val) || val < 1 || val > 90) {
+          showError('გთხოვთ, მიუთითოთ დღეების რაოდენობა (1-დან 90-მდე).');
+          return false;
+        }
+        state.form.days = val;
+      }
+
+      if (state.step === 3) {
+        const text = inputDescription.value.trim();
+        if (text.length < 5) {
+          showError('გთხოვთ, მოკლედ აღწეროთ სამუშაო.');
+          return false;
+        }
+        state.form.description = text;
+      }
+
+      if (state.step === 4) {
+        const val = parseInt(inputRate.value, 10);
+        if (isNaN(val) || val < 1) {
+          showError('გთხოვთ, მიუთითოთ დღიური ანაზღაურება ლარში.');
+          return false;
+        }
+        state.form.rate = val;
+      }
+
+      clearError();
+      return true;
+    }
+
+    /**
+     * Calculates total budget = workers × days × rate.
+     */
+    function getTotalBudget() {
+      const w = parseInt(state.form.workers || inputWorkers.value, 10) || 0;
+      const d = parseInt(state.form.days || inputDays.value, 10) || 0;
+      const r = parseInt(state.form.rate || inputRate.value, 10) || 0;
+      return w * d * r;
+    }
+
+    /**
+     * Updates the live total preview pill on Step 4.
+     */
+    function updateLiveTotal() {
+      const w = parseInt(state.form.workers || inputWorkers.value, 10) || 0;
+      const d = parseInt(state.form.days || inputDays.value, 10) || 0;
+      const r = parseInt(inputRate.value, 10) || 0;
+
+      if (w > 0 && d > 0 && r > 0) {
+        liveTotalAmount.textContent = formatGEL(w * d * r);
+        liveTotalPill.classList.remove('hidden');
+      } else {
+        liveTotalPill.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Highlights quick-select chips matching current values.
+     */
+    function updateQuickChipStyles() {
+      document.querySelectorAll('[data-quick]').forEach((btn) => {
+        const field = btn.dataset.quick;
+        const val = btn.dataset.value;
+        const currentVal =
+          field === 'workers' ? String(inputWorkers.value) :
+          field === 'days' ? String(inputDays.value) :
+          String(inputRate.value);
+
+        if (currentVal === val) {
+          btn.classList.add('border-revo', 'bg-revo-soft', 'text-revo');
+          btn.classList.remove('border-line', 'bg-surface', 'text-ink');
+        } else {
+          btn.classList.remove('border-revo', 'bg-revo-soft', 'text-revo');
+          btn.classList.add('border-line', 'bg-surface', 'text-ink');
+        }
+      });
+    }
+
+    /**
+     * Populates the Summary screen with user's entered answers.
+     */
+    function populateSummary() {
+      const { workers, days, rate, description } = state.form;
+      const total = workers * days * rate;
+
+      document.getElementById('sumWorkers').textContent = `${workers}`;
+      document.getElementById('sumDays').textContent = `${days} დღე`;
+      document.getElementById('sumRate').textContent = formatGEL(rate);
+      document.getElementById('sumDescription').textContent = description;
+      document.getElementById('sumFormula').textContent = `${workers} მუშახელი × ${days} დღე × ${formatGEL(rate)}`;
+      document.getElementById('sumTotal').textContent = formatGEL(total);
+    }
+
+    /**
+     * Starts the simulated matching screen.
+     */
+    function startMatching() {
+      const target = state.form.workers;
+      const matchAccepted = document.getElementById('matchAccepted');
+      const matchTarget = document.getElementById('matchTarget');
+      const matchProgressBar = document.getElementById('matchProgressBar');
+      const matchFeed = document.getElementById('matchFeed');
+
+      matchAccepted.textContent = '0';
+      matchTarget.textContent = String(target);
+      matchProgressBar.style.width = '0%';
+      matchFeed.innerHTML = '<div class="text-xs text-muted py-2">მიმდინარეობს შეტყობინებების გაგზავნა...</div>';
+
+      showScreen('matching');
+
+      simulator.start(target, {
+        onAccept: ({ accepted, target, workerName }) => {
+          matchAccepted.textContent = String(accepted);
+          const pct = Math.min(100, Math.round((accepted / target) * 100));
+          matchProgressBar.style.width = `${pct}%`;
+
+          // Remove initial placeholder message on first acceptance
+          if (accepted === 1) {
+            matchFeed.innerHTML = '';
+          }
+
+          const item = document.createElement('div');
+          item.className = 'feed-item flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface border border-line text-sm';
+          item.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">✓</span>
+              <span class="font-semibold text-ink">${workerName}</span>
+            </div>
+            <span class="text-xs font-bold text-emerald-700">დაადასტურა</span>
+          `;
+          matchFeed.prepend(item);
+        },
+        onComplete: () => {
+          populateCompleted();
+          showScreen('completed');
+        }
+      });
+    }
+
+    /**
+     * Populates the final Completed screen.
+     */
+    function populateCompleted() {
+      const { workers, days, rate, description } = state.form;
+      const total = workers * days * rate;
+
+      document.getElementById('completedSubtitle').textContent = `${workers} / ${workers} მუშახელი დადასტურებულია`;
+      document.getElementById('compWorkers').textContent = `${workers} / ${workers}`;
+      document.getElementById('compDays').textContent = `${days} დღე`;
+      document.getElementById('compRate').textContent = formatGEL(rate);
+      document.getElementById('compTotal').textContent = formatGEL(total);
+      document.getElementById('compDescription').textContent = description;
+    }
+
+    /**
+     * Resets the prototype cleanly for a new request.
+     */
+    function resetApp() {
+      simulator.stop();
+      state.step = 1;
+      state.returnToSummaryAfterEdit = false;
+      state.form = { workers: '', days: '', description: '', rate: '' };
+      inputWorkers.value = '';
+      inputDays.value = '';
+      inputDescription.value = '';
+      inputRate.value = '';
+      descCount.textContent = '0 სიმბოლო';
+      updateQuickChipStyles();
+      updateLiveTotal();
+      showScreen('landing');
+    }
+
+    // =====================================================================
+    // EVENT LISTENERS
+    // =====================================================================
+
+    document.getElementById('logoHomeBtn').addEventListener('click', () => {
+      simulator.stop();
+      showScreen('landing');
+    });
+
+    document.getElementById('startFlowBtn').addEventListener('click', () => {
+      state.returnToSummaryAfterEdit = false;
+      state.step = 1;
+      showScreen('flow');
+    });
+
+    // Bottom Nav: Back
+    document.getElementById('btnBack').addEventListener('click', () => {
+      if (state.returnToSummaryAfterEdit) {
+        state.returnToSummaryAfterEdit = false;
+        showScreen('summary');
+        return;
+      }
+      if (state.step === 1) {
+        showScreen('landing');
+      } else {
+        renderStep(state.step - 1);
+      }
+    });
+
+    // Bottom Nav: Continue
+    document.getElementById('btnContinue').addEventListener('click', () => {
+      if (!validateCurrentStep()) return;
+
+      if (state.returnToSummaryAfterEdit) {
+        state.returnToSummaryAfterEdit = false;
+        populateSummary();
+        showScreen('summary');
+        return;
+      }
+
+      if (state.step < 4) {
+        renderStep(state.step + 1);
+      } else {
+        populateSummary();
+        showScreen('summary');
+      }
+    });
+
+    // Stepper Buttons (+/-)
+    document.querySelectorAll('[data-stepper]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const field = btn.dataset.stepper;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const input = field === 'workers' ? inputWorkers : inputDays;
+        const min = parseInt(input.min, 10);
+        const max = parseInt(input.max, 10);
+        const current = parseInt(input.value, 10);
+        const fallback = field === 'workers' ? 5 : 3;
+
+        let next = isNaN(current) ? fallback : current + delta;
+        if (next < min) next = min;
+        if (next > max) next = max;
+
+        input.value = next;
+        state.form[field] = next;
+        clearError();
+        updateQuickChipStyles();
+      });
+    });
+
+    // Quick-Select Chips
+    document.querySelectorAll('[data-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const field = btn.dataset.quick;
+        const val = parseInt(btn.dataset.value, 10);
+        if (field === 'workers') {
+          inputWorkers.value = val;
+          state.form.workers = val;
+        } else if (field === 'days') {
+          inputDays.value = val;
+          state.form.days = val;
+        } else if (field === 'rate') {
+          inputRate.value = val;
+          state.form.rate = val;
+          updateLiveTotal();
+        }
+        clearError();
+        updateQuickChipStyles();
+      });
+    });
+
+    // Input live updates
+    inputWorkers.addEventListener('input', () => {
+      state.form.workers = inputWorkers.value;
+      clearError();
+      updateQuickChipStyles();
+    });
+
+    inputDays.addEventListener('input', () => {
+      state.form.days = inputDays.value;
+      clearError();
+      updateQuickChipStyles();
+    });
+
+    inputDescription.addEventListener('input', () => {
+      state.form.description = inputDescription.value;
+      descCount.textContent = `${inputDescription.value.length} სიმბოლო`;
+      clearError();
+    });
+
+    inputRate.addEventListener('input', () => {
+      state.form.rate = inputRate.value;
+      clearError();
+      updateQuickChipStyles();
+      updateLiveTotal();
+    });
+
+    // Keyboard Support: Enter to continue
+    document.addEventListener('keydown', (e) => {
+      if (state.screen === 'flow' && e.key === 'Enter') {
+        // Allow Shift+Enter for new lines in textarea
+        if (state.step === 3 && e.shiftKey) return;
+        if (document.activeElement.tagName === 'TEXTAREA' && !e.metaKey && !e.ctrlKey) return;
+        e.preventDefault();
+        document.getElementById('btnContinue').click();
+      }
+    });
+
+    // Summary Edit Buttons
+    document.querySelectorAll('[data-edit-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = parseInt(btn.dataset.editStep, 10);
+        state.returnToSummaryAfterEdit = true;
+        state.step = step;
+        showScreen('flow');
+      });
+    });
+
+    document.getElementById('summaryBackBtn').addEventListener('click', () => {
+      state.returnToSummaryAfterEdit = false;
+      state.step = 4;
+      showScreen('flow');
+    });
+
+    document.getElementById('submitRequestBtn').addEventListener('click', startMatching);
+    document.getElementById('restartBtn').addEventListener('click', resetApp);
+  </script>
+</body>
+</html>
